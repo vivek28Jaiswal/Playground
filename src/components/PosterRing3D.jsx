@@ -295,8 +295,6 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
             meshRefs.current[i] = el
           }}
           geometry={planeGeo}
-          castShadow
-          receiveShadow
         >
           <meshStandardMaterial
             ref={(el) => {
@@ -376,7 +374,6 @@ export default function PosterRing3D() {
   return (
     <div className="relative w-full flex-1 min-h-[400px]">
       <Canvas
-        shadows
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, 11.0], fov: 42, near: 1, far: 50 }}
@@ -385,18 +382,11 @@ export default function PosterRing3D() {
         <color attach="background" args={['#000000']} />
         <ResponsiveCamera cameraZRef={cameraZRef} isAnimatingRef={isAnimatingRef} />
 
-        {/* Subtle dimensional lighting & shadows */}
-        <ambientLight intensity={1.15} />
-        <directionalLight
-          position={[5, 6, 8]}
-          intensity={1.6}
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-bias={-0.0005}
-        />
+        {/* Soft dimensional lighting without harsh inter-card shadow bands */}
+        <ambientLight intensity={1.55} />
+        <directionalLight position={[5, 6, 8]} intensity={1.1} />
         <directionalLight position={[-6, -4, 5]} intensity={0.45} />
-        <pointLight position={[0, 0, 6]} intensity={0.5} />
+        <pointLight position={[0, 0, 6]} intensity={0.4} />
 
         {textures.length > 0 && (
           <PosterSculpture
