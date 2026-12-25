@@ -47,6 +47,8 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
   const ringGroupRef = useRef(null)
   const meshRefs = useRef([])
   const materialRefs = useRef([])
+  const targetBoostRef = useRef(0)
+  const smoothBoostRef = useRef(0)
   const motionRef = useRef({
     spinSpeed: 0,
     orbitOffset: 0,
@@ -235,11 +237,11 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
         )
       })
 
-      // 5. Continuous Motion: silky spin-up along the fixed tilted ring silhouette
+      // 5. Continuous Motion: calm normal speed (scroll boosts speed dynamically)
       tl.to(
         motionRef.current,
         {
-          spinSpeed: 0.35,
+          spinSpeed: 0.24,
           floatBlend: 1,
           duration: 1.4,
           ease: 'posterExpo',
@@ -248,9 +250,47 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
       )
     })
 
+    let lastTouchY = null
+
+    const onWheel = (e) => {
+      if (motionRef.current.spinSpeed <= 0) return
+      const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX
+      targetBoostRef.current = THREE.MathUtils.clamp(
+        targetBoostRef.current + delta * 0.011,
+        -2.8,
+        2.8
+      )
+    }
+
+    const onTouchStart = (e) => {
+      lastTouchY = e.touches[0]?.clientY ?? null
+    }
+
+    const onTouchMove = (e) => {
+      if (motionRef.current.spinSpeed <= 0) return
+      const y = e.touches[0]?.clientY
+      if (y == null) return
+      if (lastTouchY != null) {
+        const dy = lastTouchY - y
+        targetBoostRef.current = THREE.MathUtils.clamp(
+          targetBoostRef.current + dy * 0.028,
+          -2.8,
+          2.8
+        )
+      }
+      lastTouchY = y
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
+
     return () => {
       ctx.revert()
       isAnimatingRef.current = false
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
     }
   }, [posterConfigs, camera, cameraZRef, isAnimatingRef])
 
@@ -258,8 +298,17 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
     const dt = Math.min(delta, 0.05)
     const blend = motionRef.current.floatBlend
 
+    targetBoostRef.current = THREE.MathUtils.damp(targetBoostRef.current, 0, 2.8, dt)
+    smoothBoostRef.current = THREE.MathUtils.damp(
+      smoothBoostRef.current,
+      targetBoostRef.current,
+      8.5,
+      dt
+    )
+
     if (motionRef.current.spinSpeed > 0) {
-      motionRef.current.orbitOffset += motionRef.current.spinSpeed * dt
+      const effectiveSpeed = motionRef.current.spinSpeed + smoothBoostRef.current
+      motionRef.current.orbitOffset += effectiveSpeed * dt
     }
 
     if (blend <= 0 && motionRef.current.spinSpeed <= 0) return
