@@ -3,26 +3,18 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { CustomEase } from 'gsap/CustomEase'
-import { POSTER_IMAGES } from '../data/posters.js'
+import { POSTER_IMAGES } from '../../data/posters.js'
+import {
+  POSTER_FRAGMENT_SHADER,
+  POSTER_VERTEX_SHADER,
+  buildPosterConfigs,
+  getBaseCameraZ,
+} from './posterRingConfig.js'
 
 gsap.registerPlugin(CustomEase)
 
-// Smooth liquid S-curve for orbital unfolding & scale-down
 CustomEase.create('posterFluid', 'M0,0 C0.42,0 0.14,1 1,1')
-// Silky expo-out deceleration for rotation settling & continuous spin-up
 CustomEase.create('posterExpo', 'M0,0 C0.16,1 0.3,1 1,1')
-
-function seeded(index, salt = 1) {
-  const x = Math.sin((index + 1) * 12.9898 + salt * 78.233) * 43758.5453
-  return x - Math.floor(x)
-}
-
-function getBaseCameraZ(width, height) {
-  const aspect = width / Math.max(height, 1)
-  if (aspect < 0.75) return 15.8
-  if (aspect < 1.1) return 13.2
-  return 11.0
-}
 
 function ResponsiveCamera({ cameraZRef, isAnimatingRef }) {
   const { camera, size } = useThree()
@@ -42,37 +34,14 @@ function ResponsiveCamera({ cameraZRef, isAnimatingRef }) {
   return null
 }
 
-const POSTER_VERTEX_SHADER = /* glsl */ `
-  uniform float uFlex;
-  uniform float uTime;
-  uniform vec2 uRepeat;
-  uniform vec2 uOffset;
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv * uRepeat + uOffset;
-    vec3 pos = position;
-    float flexAbs = abs(uFlex);
-    float ySq = pos.y * pos.y * 4.0;
-    pos.x -= uFlex * ySq * 0.42;
-    pos.z -= flexAbs * ySq * 0.22;
-    pos.z += sin(pos.y * 4.5 + uTime * 4.0) * pos.x * uFlex * 0.045;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-  }
-`
-
-const POSTER_FRAGMENT_SHADER = /* glsl */ `
-  uniform sampler2D uMap;
-  varying vec2 vUv;
-
-  void main() {
-    gl_FragColor = texture2D(uMap, vUv);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`
-
-function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster, isPaused }) {
+function PosterSculpture({
+  textures,
+  cameraZRef,
+  isAnimatingRef,
+  onSelectPoster,
+  onIntroComplete,
+  isPaused,
+}) {
   const { camera } = useThree()
   const ringGroupRef = useRef(null)
   const meshRefs = useRef([])
@@ -103,91 +72,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
     }
   }, [planeGeo])
 
-  const posterConfigs = useMemo(() => {
-    const count = textures.length
-    const baseHeight = 1.08
-    const posterAspect = 3 / 4
-    const tiltRad = 0.42
-    const baseRx = 4.15
-    const baseRy = 2.38
-
-    // Arc-length parameterization so cards have even, butter-smooth spacing around the ellipse
-    const samples = 360
-    const cumLen = new Float32Array(samples + 1)
-    let prevX = Math.cos(2.15) * baseRx
-    let prevY = Math.sin(2.15) * baseRy
-    for (let s = 1; s <= samples; s++) {
-      const t = 2.15 - (s / samples) * Math.PI * 2
-      const x = Math.cos(t) * baseRx
-      const y = Math.sin(t) * baseRy
-      cumLen[s] = cumLen[s - 1] + Math.hypot(x - prevX, y - prevY)
-      prevX = x
-      prevY = y
-    }
-    const totalLen = cumLen[samples]
-
-    const getEvenAngle = (i) => {
-      const target = (i / count) * totalLen
-      for (let s = 1; s <= samples; s++) {
-        if (cumLen[s] >= target) {
-          const prev = cumLen[s - 1]
-          const frac = (target - prev) / Math.max(cumLen[s] - prev, 1e-6)
-          return 2.15 - ((s - 1 + frac) / samples) * Math.PI * 2
-        }
-      }
-      return 2.15
-    }
-
-    return textures.map((tex, i) => {
-      const aspect = posterAspect
-
-      // 1. Stack state: every card stacks at exact center [0, 0] with identical visual size
-      // 0.003 Z-step keeps crisp GPU depth-buffer precision without visible perspective growth
-      const stackPos = [0, 0, i * 0.003]
-      const stackRot = [0, 0, 0]
-      const stackScale = 4.3
-
-      // 3 & 4. Progressive Spiral Unfold -> Evenly spaced Tilted 3D Ring
-      const finalAngle = getEvenAngle(i) + (seeded(i, 5) - 0.5) * 0.015
-      const startAngle = finalAngle + 0.95 + seeded(i, 6) * 0.25
-
-      // Clean diagonal oval silhouette with subtle organic variation
-      const finalRx = baseRx + (seeded(i, 7) - 0.5) * 0.14
-      const finalRy = baseRy + (seeded(i, 8) - 0.5) * 0.1
-      // Distinct parallel Z-layer per card so overlapping cards never clip or Z-fight
-      const finalZ = (i - (count - 1) / 2) * 0.05
-
-      const rawX = Math.cos(finalAngle) * finalRx
-      const rawY = Math.sin(finalAngle) * finalRy
-      const finalX = rawX * Math.cos(tiltRad) - rawY * Math.sin(tiltRad)
-      const finalY = rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad)
-
-      // Parallel front-facing planes (rx=0, ry=0) with subtle Z-tilt prevent corner slicing
-      const finalRot = [0, 0, (seeded(i, 12) - 0.5) * 0.045]
-      const finalScale = 0.95 + seeded(i, 13) * 0.06
-
-      return {
-        texture: tex,
-        width: baseHeight * aspect,
-        height: baseHeight,
-        stackPos,
-        stackRot,
-        stackScale,
-        startAngle,
-        finalAngle,
-        finalRx,
-        finalRy,
-        tiltRad,
-        finalX,
-        finalY,
-        finalZ,
-        finalRot,
-        finalScale,
-        floatSpeed: 0.55 + seeded(i, 14) * 0.4,
-        floatPhase: seeded(i, 15) * Math.PI * 2,
-      }
-    })
-  }, [textures])
+  const posterConfigs = useMemo(() => buildPosterConfigs(textures), [textures])
 
   useEffect(() => {
     if (!posterConfigs.length) return
@@ -225,7 +110,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
         mesh.visible = i === 0
       })
 
-      // 01 — Rapid Image Sequence (0.00s -> 0.88s): switch every ~220ms directly on top
+      // 01 — Rapid Image Sequence (0.00s -> 0.88s)
       const switchInterval = 0.22
       const leadCount = Math.min(4, posterConfigs.length)
 
@@ -235,7 +120,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
         tl.set(mesh, { visible: true }, i * switchInterval)
       }
 
-      // 02 — Compact Card Stack (0.88s -> 1.12s): cascade remaining cards directly on top
+      // 02 — Compact Card Stack (0.88s -> 1.12s)
       const cascadeStart = leadCount * switchInterval
       for (let i = leadCount; i < posterConfigs.length; i++) {
         const mesh = meshRefs.current[i]
@@ -245,7 +130,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
         tl.set(mesh, { visible: true }, t)
       }
 
-      // 03 & 04 — Smooth Scale-Down & Curved Orbital Unfolding -> Final 3D Composition
+      // 03 & 04 — Smooth Scale-Down & Curved Orbital Unfolding -> Tilted 3D Ring
       const unfoldStart = 1.24
 
       posterConfigs.forEach((cfg, i) => {
@@ -307,7 +192,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
         )
       })
 
-      // 5. Continuous Motion: calm normal speed (scroll boosts speed dynamically)
+      // 05 — Continuous Motion & Scroll-Reactive Paper Physics
       tl.to(
         motionRef.current,
         {
@@ -315,6 +200,9 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
           floatBlend: 1,
           duration: 1.4,
           ease: 'posterExpo',
+          onStart: () => {
+            onIntroComplete?.()
+          },
         },
         '>'
       )
@@ -363,7 +251,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
     }
-  }, [posterConfigs, camera, cameraZRef, isAnimatingRef])
+  }, [posterConfigs, camera, cameraZRef, isAnimatingRef, onIntroComplete, sharedFlexUniforms])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -486,7 +374,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
   )
 }
 
-export default function PosterRing3D({ onSelectPoster, isPaused = false }) {
+export default function PosterRing3D({ onSelectPoster, onIntroComplete, isPaused = false }) {
   const [textures, setTextures] = useState([])
   const cameraZRef = useRef(11.0)
   const isAnimatingRef = useRef(false)
@@ -507,7 +395,7 @@ export default function PosterRing3D({ onSelectPoster, isPaused = false }) {
           tex.minFilter = THREE.LinearMipmapLinearFilter
           tex.magFilter = THREE.LinearFilter
 
-          // Crop-fit (object-fit: cover) into uniform 3:4 poster ratio without stretching
+          // Crop-fit (object-fit: cover) into uniform 3:4 poster ratio
           const img = tex.image
           if (img && img.width && img.height) {
             const imgAspect = img.width / img.height
@@ -547,7 +435,7 @@ export default function PosterRing3D({ onSelectPoster, isPaused = false }) {
   }, [])
 
   return (
-    <div className="relative w-full flex-1 min-h-[400px]">
+    <div className="relative w-full h-full min-h-[260px] sm:min-h-[380px]">
       <Canvas
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -557,18 +445,13 @@ export default function PosterRing3D({ onSelectPoster, isPaused = false }) {
         <color attach="background" args={['#000000']} />
         <ResponsiveCamera cameraZRef={cameraZRef} isAnimatingRef={isAnimatingRef} />
 
-        {/* Soft dimensional lighting without harsh inter-card shadow bands */}
-        <ambientLight intensity={1.55} />
-        <directionalLight position={[5, 6, 8]} intensity={1.1} />
-        <directionalLight position={[-6, -4, 5]} intensity={0.45} />
-        <pointLight position={[0, 0, 6]} intensity={0.4} />
-
         {textures.length > 0 && (
           <PosterSculpture
             textures={textures}
             cameraZRef={cameraZRef}
             isAnimatingRef={isAnimatingRef}
             onSelectPoster={onSelectPoster}
+            onIntroComplete={onIntroComplete}
             isPaused={isPaused}
           />
         )}

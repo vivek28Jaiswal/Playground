@@ -1,5 +1,5 @@
 /**
- * Cutout rolling-text hover effect (requires a parent with `group`).
+ * Cutout rolling-text hover effect (requires a parent element with `group`).
  */
 export default function RollingText({ children, className = '' }) {
   const transition =
