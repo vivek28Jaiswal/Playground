@@ -10,10 +10,19 @@ const SOCIAL_LINKS = [
   { label: 'X', href: '#x' },
 ]
 
+function RevealLine({ children, className = '' }) {
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      <span data-reveal-line className="block will-change-transform">
+        {children}
+      </span>
+    </span>
+  )
+}
+
 export default function PosterDetailModal({ detail, onClose }) {
   const containerRef = useRef(null)
   const imageRef = useRef(null)
-  const contentRef = useRef(null)
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -35,17 +44,29 @@ export default function PosterDetailModal({ detail, onClose }) {
       gsap.fromTo(
         imageRef.current,
         { scale: 1.05 },
-        { scale: 1, duration: 0.65, ease: 'power3.out' }
+        { scale: 1, duration: 0.75, ease: 'power3.out' }
       )
-      gsap.fromTo(
-        contentRef.current,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.5, delay: 0.08, ease: 'power3.out' }
-      )
-    })
+
+      const lines = containerRef.current?.querySelectorAll('[data-reveal-line]')
+      if (lines?.length) {
+        gsap.fromTo(
+          lines,
+          { yPercent: 110 },
+          {
+            yPercent: 0,
+            duration: 0.75,
+            stagger: 0.065,
+            delay: 0.1,
+            ease: 'power4.out',
+          }
+        )
+      }
+    }, containerRef)
 
     return () => ctx.revert()
   }, [detail.image])
+
+  const descriptionLines = detail.descriptionLines ?? [detail.description]
 
   return (
     <div
@@ -80,22 +101,21 @@ export default function PosterDetailModal({ detail, onClose }) {
         </div>
 
         {/* Center Project Info */}
-        <div
-          ref={contentRef}
-          className="my-auto py-8 md:pl-14 lg:pl-24 max-w-[540px]"
-        >
-          <h1 className="font-serif font-normal text-[40px] sm:text-[52px] leading-[1.05] tracking-[-0.01em] text-white">
-            {detail.title}
+        <div className="my-auto py-8 md:pl-14 lg:pl-24 max-w-[540px]">
+          <h1 className="font-serif font-normal text-[40px] sm:text-[52px] leading-[1.08] tracking-[-0.01em] text-white">
+            <RevealLine>{detail.title}</RevealLine>
           </h1>
 
-          <p className="mt-4 text-[14px] sm:text-[15px] leading-[1.38] font-bold text-white max-w-[420px]">
-            {detail.description}
+          <p className="mt-4 text-[14px] sm:text-[15px] leading-[1.38] font-bold text-white max-w-[440px]">
+            {descriptionLines.map((line) => (
+              <RevealLine key={line}>{line}</RevealLine>
+            ))}
           </p>
 
           <dl className="mt-5 text-[14px] sm:text-[15px] leading-[1.38] font-bold text-white">
-            <div>Category: {detail.category}</div>
-            <div>Services: {detail.services}</div>
-            <div>Year: {detail.year}</div>
+            <RevealLine>Category: {detail.category}</RevealLine>
+            <RevealLine>Services: {detail.services}</RevealLine>
+            <RevealLine>Year: {detail.year}</RevealLine>
           </dl>
         </div>
 
