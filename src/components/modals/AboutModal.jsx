@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useEscapeKey } from '../../hooks/useEscapeKey.js'
 import BackButton from '../ui/BackButton.jsx'
@@ -17,6 +17,8 @@ const ABOUT_SEGMENTS = [
 
 export default function AboutModal({ onClose }) {
   const containerRef = useRef(null)
+  const [paraReady, setParaReady] = useState(false)
+  const handleParaReady = useCallback(() => setParaReady(true), [])
 
   useEscapeKey(onClose)
 
@@ -27,7 +29,15 @@ export default function AboutModal({ onClose }) {
         { opacity: 0 },
         { opacity: 1, duration: 0.35, ease: 'power2.out' }
       )
+    }, containerRef)
 
+    return () => ctx.revert()
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!paraReady) return
+
+    const ctx = gsap.context(() => {
       const lines = containerRef.current?.querySelectorAll('[data-about-line]')
       if (lines?.length) {
         gsap.fromTo(
@@ -37,7 +47,7 @@ export default function AboutModal({ onClose }) {
             yPercent: 0,
             duration: 0.75,
             stagger: 0.065,
-            delay: 0.08,
+            delay: 0.06,
             ease: 'power4.out',
           }
         )
@@ -45,7 +55,7 @@ export default function AboutModal({ onClose }) {
     }, containerRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [paraReady])
 
   return (
     <div
@@ -64,6 +74,7 @@ export default function AboutModal({ onClose }) {
         <RevealParagraph
           segments={ABOUT_SEGMENTS}
           attr="data-about-line"
+          onReady={handleParaReady}
           className="mt-4 max-w-[490px] text-[13px] sm:text-[15px] leading-[1.35] font-bold text-white"
         />
 

@@ -8,6 +8,7 @@ export default function RevealParagraph({
   segments,
   className = '',
   attr = 'data-reveal-line',
+  onReady,
 }) {
   const measureRef = useRef(null)
   const [lines, setLines] = useState(null)
@@ -62,7 +63,8 @@ export default function RevealParagraph({
     }
 
     setLines(grouped)
-  }, [words])
+    onReady?.()
+  }, [words, onReady])
 
   const dataAttr = { [attr]: true }
 

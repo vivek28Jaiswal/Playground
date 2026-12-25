@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useEscapeKey } from '../../hooks/useEscapeKey.js'
 import BackButton from '../ui/BackButton.jsx'
@@ -9,6 +9,8 @@ import ModalFooter from '../layout/ModalFooter.jsx'
 export default function PosterDetailModal({ detail, onClose }) {
   const containerRef = useRef(null)
   const imageRef = useRef(null)
+  const [paraReady, setParaReady] = useState(false)
+  const handleParaReady = useCallback(() => setParaReady(true), [])
 
   useEscapeKey(onClose)
 
@@ -24,7 +26,15 @@ export default function PosterDetailModal({ detail, onClose }) {
         { scale: 1.05 },
         { scale: 1, duration: 0.75, ease: 'power3.out' }
       )
+    }, containerRef)
 
+    return () => ctx.revert()
+  }, [detail.image])
+
+  useLayoutEffect(() => {
+    if (!paraReady) return
+
+    const ctx = gsap.context(() => {
       const lines = containerRef.current?.querySelectorAll('[data-reveal-line]')
       if (lines?.length) {
         gsap.fromTo(
@@ -34,7 +44,7 @@ export default function PosterDetailModal({ detail, onClose }) {
             yPercent: 0,
             duration: 0.75,
             stagger: 0.065,
-            delay: 0.1,
+            delay: 0.08,
             ease: 'power4.out',
           }
         )
@@ -42,7 +52,7 @@ export default function PosterDetailModal({ detail, onClose }) {
     }, containerRef)
 
     return () => ctx.revert()
-  }, [detail.image])
+  }, [paraReady, detail.image])
 
   const descriptionText = (detail.descriptionLines ?? [detail.description]).join(' ')
 
@@ -78,6 +88,7 @@ export default function PosterDetailModal({ detail, onClose }) {
 
           <RevealParagraph
             segments={[descriptionText]}
+            onReady={handleParaReady}
             className="mt-4 text-[13px] sm:text-[15px] leading-[1.38] font-bold text-white max-w-[440px]"
           />
 
