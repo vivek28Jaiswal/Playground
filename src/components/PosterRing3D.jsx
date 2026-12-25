@@ -42,13 +42,15 @@ function ResponsiveCamera({ cameraZRef, isAnimatingRef }) {
   return null
 }
 
-function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
+function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster, isPaused }) {
   const { camera } = useThree()
   const ringGroupRef = useRef(null)
   const meshRefs = useRef([])
   const materialRefs = useRef([])
   const targetBoostRef = useRef(0)
   const smoothBoostRef = useRef(0)
+  const isHoveredRef = useRef(false)
+  const hoverFactorRef = useRef(1)
   const motionRef = useRef({
     spinSpeed: 0,
     orbitOffset: 0,
@@ -288,6 +290,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
     return () => {
       ctx.revert()
       isAnimatingRef.current = false
+      document.body.style.cursor = 'auto'
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
@@ -305,9 +308,19 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
       8.5,
       dt
     )
+    hoverFactorRef.current = THREE.MathUtils.damp(
+      hoverFactorRef.current,
+      isHoveredRef.current ? 0 : 1,
+      9.0,
+      dt
+    )
 
-    if (motionRef.current.spinSpeed > 0) {
-      const effectiveSpeed = motionRef.current.spinSpeed + smoothBoostRef.current
+    const effectiveSpeed =
+      motionRef.current.spinSpeed > 0 && !isPaused
+        ? (motionRef.current.spinSpeed + smoothBoostRef.current) * hoverFactorRef.current
+        : 0
+
+    if (motionRef.current.spinSpeed > 0 && !isPaused) {
       motionRef.current.orbitOffset += effectiveSpeed * dt
     }
 
@@ -344,6 +357,24 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
             meshRefs.current[i] = el
           }}
           geometry={planeGeo}
+          onPointerOver={(e) => {
+            e.stopPropagation()
+            if (motionRef.current.spinSpeed <= 0) return
+            isHoveredRef.current = true
+            document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation()
+            isHoveredRef.current = false
+            document.body.style.cursor = 'auto'
+          }}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (motionRef.current.spinSpeed <= 0) return
+            isHoveredRef.current = false
+            document.body.style.cursor = 'auto'
+            onSelectPoster?.(i)
+          }}
         >
           <meshStandardMaterial
             ref={(el) => {
@@ -360,7 +391,7 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef }) {
   )
 }
 
-export default function PosterRing3D() {
+export default function PosterRing3D({ onSelectPoster, isPaused = false }) {
   const [textures, setTextures] = useState([])
   const cameraZRef = useRef(11.0)
   const isAnimatingRef = useRef(false)
@@ -442,6 +473,8 @@ export default function PosterRing3D() {
             textures={textures}
             cameraZRef={cameraZRef}
             isAnimatingRef={isAnimatingRef}
+            onSelectPoster={onSelectPoster}
+            isPaused={isPaused}
           />
         )}
       </Canvas>
