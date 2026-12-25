@@ -2,13 +2,7 @@ import { useEffect, useRef } from 'react'
 import { ArrowLeft } from '@phosphor-icons/react'
 import gsap from 'gsap'
 import RollingText from './RollingText.jsx'
-
-const SOCIAL_LINKS = [
-  { label: 'Instagram', href: '#instagram' },
-  { label: 'Linkedin', href: '#linkedin' },
-  { label: 'Behance', href: '#behance' },
-  { label: 'X', href: '#x' },
-]
+import { SOCIAL_LINKS } from '../data/socials.js'
 
 const BACK_ARROW_TRANSITION =
   'transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-full group-focus-visible:-translate-x-full'
@@ -135,7 +129,13 @@ export default function PosterDetailModal({ detail, onClose }) {
 
           <nav aria-label="Detail social links" className="flex items-center gap-3 sm:gap-4">
             {SOCIAL_LINKS.map((item) => (
-              <a key={item.label} href={item.href} className="group text-white">
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group text-white"
+              >
                 <RollingText>{item.label}</RollingText>
               </a>
             ))}

@@ -8,7 +8,7 @@ import RollingText from './RollingText.jsx'
 const ARROW_TRANSITION =
   'transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-full group-hover:-translate-y-full group-focus-visible:translate-x-full group-focus-visible:-translate-y-full'
 
-export default function Hero() {
+export default function Hero({ externalPaused = false }) {
   const [selectedIndex, setSelectedIndex] = useState(null)
   const selectedDetail = selectedIndex !== null ? getPosterDetail(selectedIndex) : null
 
@@ -19,14 +19,16 @@ export default function Hero() {
         <div className="flex-1 w-full min-h-[400px] flex">
           <PosterRing3D
             onSelectPoster={(idx) => setSelectedIndex(idx)}
-            isPaused={selectedIndex !== null}
+            isPaused={externalPaused || selectedIndex !== null}
           />
         </div>
 
         {/* Bottom CTA */}
         <div className="relative z-10 pt-2">
           <a
-            href="#contact"
+            href="https://www.instagram.com/vivekvisualss"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group inline-flex items-center gap-1.5 rounded-full bg-white text-black px-5 py-2.5 text-[14px] font-medium leading-[1.15]"
           >
             <RollingText>Let&apos;s Talk</RollingText>

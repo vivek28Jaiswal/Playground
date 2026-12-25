@@ -1,11 +1,5 @@
 import RollingText from './RollingText.jsx'
-
-const SOCIAL_LINKS = [
-  { label: 'Instagram', href: '#instagram' },
-  { label: 'Linkedin', href: '#linkedin' },
-  { label: 'Behance', href: '#behance' },
-  { label: 'X', href: '#x' },
-]
+import { SOCIAL_LINKS } from '../data/socials.js'
 
 const NAV_LINKS = [
   { label: 'Home,', href: '#home' },
@@ -13,7 +7,7 @@ const NAV_LINKS = [
   { label: 'Projects', href: '#projects' },
 ]
 
-export default function Header() {
+export default function Header({ onOpenAbout }) {
   return (
     <header className="w-full flex flex-col gap-6 text-[13px] sm:text-[14px] leading-[1.3] font-bold md:flex-row md:items-start md:justify-between">
       {/* Left Cluster: Brand & Socials + Overview + Services */}
@@ -25,7 +19,13 @@ export default function Header() {
 
           <nav aria-label="Social links" className="mt-6 flex flex-col leading-[1.25]">
             {SOCIAL_LINKS.map((item) => (
-              <a key={item.label} href={item.href} className="group w-fit text-white">
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group w-fit text-white"
+              >
                 <RollingText>{item.label}</RollingText>
               </a>
             ))}
@@ -56,7 +56,17 @@ export default function Header() {
         className="flex items-start gap-1 shrink-0 md:justify-end"
       >
         {NAV_LINKS.map((item) => (
-          <a key={item.label} href={item.href} className="group text-white">
+          <a
+            key={item.label}
+            href={item.href}
+            onClick={(e) => {
+              if (item.label === 'About,') {
+                e.preventDefault()
+                onOpenAbout?.()
+              }
+            }}
+            className="group text-white"
+          >
             <RollingText>{item.label}</RollingText>
           </a>
         ))}
