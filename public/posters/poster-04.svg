@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="840" viewBox="0 0 600 840">
+  <rect width="600" height="840" fill="#F0F0F0"/>
+  <rect x="28" y="28" width="544" height="784" fill="none" stroke="#888888" stroke-width="2" opacity="0.45"/>
+  <circle cx="300" cy="420" r="192" fill="none" stroke="#111111" stroke-width="3" opacity="0.85"/>
+  <line x1="28" y1="720" x2="572" y2="720" stroke="#888888" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#111111" letter-spacing="-1">04 / SCALE</text>
+  <text x="44" y="776" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#111111" opacity="0.75" letter-spacing="2">PROPORTION</text>
+  <text x="556" y="776" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#111111">VIVEK</text>
+</svg>

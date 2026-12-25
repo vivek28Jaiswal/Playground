@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#EBEBEB"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#333333" stroke-width="2" opacity="0.45"/>
+  <circle cx="300" cy="400" r="192" fill="none" stroke="#0A0A0A" stroke-width="5" opacity="0.85"/>
+  <line x1="28" y1="680" x2="572" y2="680" stroke="#333333" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#0A0A0A" letter-spacing="-1">08 / LIGHT</text>
+  <text x="44" y="736" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#0A0A0A" opacity="0.75" letter-spacing="2">SHADOWS</text>
+  <text x="556" y="736" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#0A0A0A">VIVEK</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="820" viewBox="0 0 650 820">
+  <rect width="650" height="820" fill="#202020"/>
+  <rect x="28" y="28" width="594" height="764" fill="none" stroke="#B0B0B0" stroke-width="2" opacity="0.45"/>
+  <circle cx="325" cy="410" r="130" fill="none" stroke="#FAFAFA" stroke-width="3" opacity="0.85"/>
+  <line x1="28" y1="700" x2="622" y2="700" stroke="#B0B0B0" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#FAFAFA" letter-spacing="-1">13 / ECHO</text>
+  <text x="44" y="756" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#FAFAFA" opacity="0.75" letter-spacing="2">VISUALSS</text>
+  <text x="606" y="756" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#FAFAFA">VIVEK</text>
+</svg>

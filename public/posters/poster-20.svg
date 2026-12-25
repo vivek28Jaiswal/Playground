@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="790" viewBox="0 0 660 790">
+  <rect width="660" height="790" fill="#D6D6D6"/>
+  <rect x="28" y="28" width="604" height="734" fill="none" stroke="#444444" stroke-width="2" opacity="0.45"/>
+  <circle cx="330" cy="395" r="215" fill="none" stroke="#050505" stroke-width="3" opacity="0.85"/>
+  <line x1="28" y1="670" x2="632" y2="670" stroke="#444444" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#050505" letter-spacing="-1">20 / RING</text>
+  <text x="44" y="726" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#050505" opacity="0.75" letter-spacing="2">SCULPT 20</text>
+  <text x="616" y="726" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#050505">VIVEK</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="760" viewBox="0 0 680 760">
+  <rect width="680" height="760" fill="#141414"/>
+  <rect x="28" y="28" width="624" height="704" fill="none" stroke="#737373" stroke-width="2" opacity="0.45"/>
+  <circle cx="340" cy="380" r="190" fill="none" stroke="#EAEAEA" stroke-width="3" opacity="0.85"/>
+  <line x1="28" y1="640" x2="652" y2="640" stroke="#737373" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#EAEAEA" letter-spacing="-1">07 / LAYER</text>
+  <text x="44" y="696" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#EAEAEA" opacity="0.75" letter-spacing="2">OFFSET 07</text>
+  <text x="636" y="696" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#EAEAEA">VIVEK</text>
+</svg>

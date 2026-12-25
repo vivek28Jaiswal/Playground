@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="810" viewBox="0 0 660 810">
+  <rect width="660" height="810" fill="#121212"/>
+  <rect x="28" y="28" width="604" height="754" fill="none" stroke="#CCCCCC" stroke-width="2" opacity="0.45"/>
+  <circle cx="330" cy="405" r="185" fill="none" stroke="#FFFFFF" stroke-width="7" opacity="0.85"/>
+  <line x1="28" y1="690" x2="632" y2="690" stroke="#CCCCCC" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#FFFFFF" letter-spacing="-1">15 / FLOW</text>
+  <text x="44" y="746" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#FFFFFF" opacity="0.75" letter-spacing="2">TIMELINE</text>
+  <text x="616" y="746" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#FFFFFF">VIVEK</text>
+</svg>

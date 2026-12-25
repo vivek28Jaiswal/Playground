@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="780" viewBox="0 0 640 780">
+  <rect width="640" height="780" fill="#E6E6E6"/>
+  <rect x="28" y="28" width="584" height="724" fill="none" stroke="#555555" stroke-width="2" opacity="0.45"/>
+  <circle cx="320" cy="390" r="163" fill="none" stroke="#0A0A0A" stroke-width="5" opacity="0.85"/>
+  <line x1="28" y1="660" x2="612" y2="660" stroke="#555555" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#0A0A0A" letter-spacing="-1">18 / SPIRAL</text>
+  <text x="44" y="716" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#0A0A0A" opacity="0.75" letter-spacing="2">ORBIT 18</text>
+  <text x="596" y="716" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#0A0A0A">VIVEK</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
+  <rect width="600" height="750" fill="#D8D8D8"/>
+  <rect x="28" y="28" width="544" height="694" fill="none" stroke="#444444" stroke-width="2" opacity="0.45"/>
+  <circle cx="300" cy="375" r="144" fill="none" stroke="#080808" stroke-width="5" opacity="0.85"/>
+  <line x1="28" y1="630" x2="572" y2="630" stroke="#444444" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#080808" letter-spacing="-1">14 / NODE</text>
+  <text x="44" y="686" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#080808" opacity="0.75" letter-spacing="2">SYSTEM 14</text>
+  <text x="556" y="686" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#080808">VIVEK</text>
+</svg>

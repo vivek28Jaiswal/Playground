@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="780" viewBox="0 0 620 780">
+  <rect width="620" height="780" fill="#EAEAEA"/>
+  <rect x="28" y="28" width="564" height="724" fill="none" stroke="#707070" stroke-width="2" opacity="0.45"/>
+  <circle cx="310" cy="390" r="198" fill="none" stroke="#0A0A0A" stroke-width="3" opacity="0.85"/>
+  <line x1="28" y1="660" x2="592" y2="660" stroke="#707070" stroke-width="2" opacity="0.5"/>
+  <text x="44" y="78" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" fill="#0A0A0A" letter-spacing="-1">16 / CORE</text>
+  <text x="44" y="716" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="20" fill="#0A0A0A" opacity="0.75" letter-spacing="2">ARCHIVE</text>
+  <text x="576" y="716" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="20" fill="#0A0A0A">VIVEK</text>
+</svg>
