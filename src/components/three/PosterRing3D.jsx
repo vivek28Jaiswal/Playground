@@ -40,6 +40,8 @@ function PosterSculpture({
   isAnimatingRef,
   onSelectPoster,
   onIntroComplete,
+  orbitProgressRef,
+  scrubDeltaRef,
   isPaused,
 }) {
   const { camera } = useThree()
@@ -210,8 +212,6 @@ function PosterSculpture({
       )
     })
 
-    let lastTouchY = null
-
     const onWheel = (e) => {
       if (motionRef.current.spinSpeed <= 0) return
       const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX
@@ -222,36 +222,13 @@ function PosterSculpture({
       )
     }
 
-    const onTouchStart = (e) => {
-      lastTouchY = e.touches[0]?.clientY ?? null
-    }
-
-    const onTouchMove = (e) => {
-      if (motionRef.current.spinSpeed <= 0) return
-      const y = e.touches[0]?.clientY
-      if (y == null) return
-      if (lastTouchY != null) {
-        const dy = lastTouchY - y
-        targetBoostRef.current = THREE.MathUtils.clamp(
-          targetBoostRef.current + dy * 0.028,
-          -2.8,
-          2.8
-        )
-      }
-      lastTouchY = y
-    }
-
     window.addEventListener('wheel', onWheel, { passive: true })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchmove', onTouchMove, { passive: true })
 
     return () => {
       ctx.revert()
       isAnimatingRef.current = false
       document.body.style.cursor = 'auto'
       window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
     }
   }, [posterConfigs, camera, cameraZRef, isAnimatingRef, sharedFlexUniforms])
 
@@ -259,11 +236,22 @@ function PosterSculpture({
     const dt = Math.min(delta, 0.05)
     const blend = motionRef.current.floatBlend
 
+    if (scrubDeltaRef && Math.abs(scrubDeltaRef.current) > 0.01) {
+      if (motionRef.current.spinSpeed > 0 && !isPaused) {
+        targetBoostRef.current = THREE.MathUtils.clamp(
+          targetBoostRef.current + scrubDeltaRef.current * 0.095,
+          -4.8,
+          4.8
+        )
+      }
+      scrubDeltaRef.current = 0
+    }
+
     targetBoostRef.current = THREE.MathUtils.damp(targetBoostRef.current, 0, 2.8, dt)
     smoothBoostRef.current = THREE.MathUtils.damp(
       smoothBoostRef.current,
       targetBoostRef.current,
-      8.5,
+      7.5,
       dt
     )
     hoverFactorRef.current = THREE.MathUtils.damp(
@@ -280,6 +268,10 @@ function PosterSculpture({
 
     if (motionRef.current.spinSpeed > 0 && !isPaused) {
       motionRef.current.orbitOffset += effectiveSpeed * dt
+      if (orbitProgressRef) {
+        const norm = ((motionRef.current.orbitOffset / (Math.PI * 2)) % 1 + 1) % 1
+        orbitProgressRef.current = norm
+      }
     }
 
     // 2nd-order damped spring physics driven only by faster scroll velocity
@@ -376,7 +368,13 @@ function PosterSculpture({
   )
 }
 
-export default function PosterRing3D({ onSelectPoster, onIntroComplete, isPaused = false }) {
+export default function PosterRing3D({
+  onSelectPoster,
+  onIntroComplete,
+  orbitProgressRef,
+  scrubDeltaRef,
+  isPaused = false,
+}) {
   const [textures, setTextures] = useState([])
   const cameraZRef = useRef(11.0)
   const isAnimatingRef = useRef(false)
@@ -454,6 +452,8 @@ export default function PosterRing3D({ onSelectPoster, onIntroComplete, isPaused
             isAnimatingRef={isAnimatingRef}
             onSelectPoster={onSelectPoster}
             onIntroComplete={onIntroComplete}
+            orbitProgressRef={orbitProgressRef}
+            scrubDeltaRef={scrubDeltaRef}
             isPaused={isPaused}
           />
         )}
