@@ -22,8 +22,17 @@ export default function Hero({
         />
       </div>
 
+      {/* Mobile Bio & Services (positioned above CTA like reference) */}
+      <div className="w-full md:hidden pb-4 text-[13px] leading-[1.35] font-bold text-white shrink-0">
+        <p>
+          Web Designer &amp; Interaction Enthusiast. Crafting digital experiences for 10+ brands
+          with a love for details, motion, and meaningful interactions.
+        </p>
+        <p className="mt-1">Design, Development And Motion.</p>
+      </div>
+
       {/* Bottom CTA */}
-      <div className={`relative z-10 pt-2 shrink-0 ${isDisabled ? 'pointer-events-none select-none' : ''}`}>
+      <div className={`relative z-10 pt-1 md:pt-2 shrink-0 ${isDisabled ? 'pointer-events-none select-none' : ''}`}>
         <a
           href="https://www.instagram.com/vivekvisualss"
           target="_blank"

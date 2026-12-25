@@ -50,6 +50,8 @@ function PosterSculpture({
   const smoothBoostRef = useRef(0)
   const isHoveredRef = useRef(false)
   const hoverFactorRef = useRef(1)
+  const onIntroCompleteRef = useRef(onIntroComplete)
+  onIntroCompleteRef.current = onIntroComplete
   const springFlexRef = useRef({ pos: 0, vel: 0 })
   const sharedFlexUniforms = useMemo(
     () => ({
@@ -201,7 +203,7 @@ function PosterSculpture({
           duration: 1.4,
           ease: 'posterExpo',
           onStart: () => {
-            onIntroComplete?.()
+            onIntroCompleteRef.current?.()
           },
         },
         '>'
@@ -251,7 +253,7 @@ function PosterSculpture({
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
     }
-  }, [posterConfigs, camera, cameraZRef, isAnimatingRef, onIntroComplete, sharedFlexUniforms])
+  }, [posterConfigs, camera, cameraZRef, isAnimatingRef, sharedFlexUniforms])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)

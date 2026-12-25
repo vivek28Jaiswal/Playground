@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { useEscapeKey } from '../../hooks/useEscapeKey.js'
 import BackButton from '../ui/BackButton.jsx'
 import RevealLine from '../ui/RevealLine.jsx'
+import RevealParagraph from '../ui/RevealParagraph.jsx'
 import ModalFooter from '../layout/ModalFooter.jsx'
 
 export default function PosterDetailModal({ detail, onClose }) {
@@ -43,7 +44,7 @@ export default function PosterDetailModal({ detail, onClose }) {
     return () => ctx.revert()
   }, [detail.image])
 
-  const descriptionLines = detail.descriptionLines ?? [detail.description]
+  const descriptionText = (detail.descriptionLines ?? [detail.description]).join(' ')
 
   return (
     <div
@@ -75,11 +76,10 @@ export default function PosterDetailModal({ detail, onClose }) {
             <RevealLine>{detail.title}</RevealLine>
           </h1>
 
-          <p className="mt-4 text-[13px] sm:text-[15px] leading-[1.38] font-bold text-white max-w-[440px]">
-            {descriptionLines.map((line) => (
-              <RevealLine key={line}>{line}</RevealLine>
-            ))}
-          </p>
+          <RevealParagraph
+            segments={[descriptionText]}
+            className="mt-4 text-[13px] sm:text-[15px] leading-[1.38] font-bold text-white max-w-[440px]"
+          />
 
           <dl className="mt-5 text-[13px] sm:text-[15px] leading-[1.38] font-bold text-white">
             <RevealLine>Category: {detail.category}</RevealLine>

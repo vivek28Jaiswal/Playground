@@ -5,20 +5,39 @@ import Hero from './components/sections/Hero.jsx'
 import AboutModal from './components/modals/AboutModal.jsx'
 import ProjectsModal from './components/modals/ProjectsModal.jsx'
 import PosterDetailModal from './components/modals/PosterDetailModal.jsx'
+import MobileMenuModal from './components/modals/MobileMenuModal.jsx'
 
 export default function App() {
   const [isIntroComplete, setIsIntroComplete] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isAboutOpen, setIsAboutOpen] = useState(false)
   const [isProjectsOpen, setIsProjectsOpen] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(null)
 
   const selectedDetail = selectedIndex !== null ? getPosterDetail(selectedIndex) : null
-  const isRingPaused = isAboutOpen || isProjectsOpen || selectedIndex !== null
+  const isRingPaused = isMenuOpen || isAboutOpen || isProjectsOpen || selectedIndex !== null
 
   const closeAll = () => {
+    setIsMenuOpen(false)
     setIsAboutOpen(false)
     setIsProjectsOpen(false)
     setSelectedIndex(null)
+  }
+
+  const openAbout = () => {
+    if (!isIntroComplete) return
+    setIsMenuOpen(false)
+    setIsProjectsOpen(false)
+    setSelectedIndex(null)
+    setIsAboutOpen(true)
+  }
+
+  const openProjects = () => {
+    if (!isIntroComplete) return
+    setIsMenuOpen(false)
+    setIsAboutOpen(false)
+    setSelectedIndex(null)
+    setIsProjectsOpen(true)
   }
 
   return (
@@ -26,17 +45,11 @@ export default function App() {
       <Header
         isDisabled={!isIntroComplete}
         onGoHome={closeAll}
-        onOpenAbout={() => {
+        onOpenAbout={openAbout}
+        onOpenProjects={openProjects}
+        onOpenMenu={() => {
           if (!isIntroComplete) return
-          setIsProjectsOpen(false)
-          setSelectedIndex(null)
-          setIsAboutOpen(true)
-        }}
-        onOpenProjects={() => {
-          if (!isIntroComplete) return
-          setIsAboutOpen(false)
-          setSelectedIndex(null)
-          setIsProjectsOpen(true)
+          setIsMenuOpen(true)
         }}
       />
       <Hero
@@ -45,6 +58,15 @@ export default function App() {
         isPaused={isRingPaused}
         isDisabled={!isIntroComplete}
       />
+
+      {isMenuOpen && (
+        <MobileMenuModal
+          onClose={() => setIsMenuOpen(false)}
+          onGoHome={closeAll}
+          onOpenAbout={openAbout}
+          onOpenProjects={openProjects}
+        />
+      )}
 
       {isAboutOpen && <AboutModal onClose={() => setIsAboutOpen(false)} />}
 

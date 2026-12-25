@@ -3,7 +3,17 @@ import gsap from 'gsap'
 import { useEscapeKey } from '../../hooks/useEscapeKey.js'
 import BackButton from '../ui/BackButton.jsx'
 import RevealLine from '../ui/RevealLine.jsx'
+import RevealParagraph from '../ui/RevealParagraph.jsx'
 import ModalFooter from '../layout/ModalFooter.jsx'
+
+const ABOUT_SEGMENTS = [
+  "I'm a Web Designer passionate about creating engaging websites, exploring interactions, and experimenting with motion. I've had the opportunity to work with 10+ brands and bring different ideas to life. Outside of work, I share my creative journey and experiments on",
+  {
+    text: 'Instagram.',
+    href: 'https://www.instagram.com/vivekvisualss',
+    className: 'underline underline-offset-2 text-white',
+  },
+]
 
 export default function AboutModal({ onClose }) {
   const containerRef = useRef(null)
@@ -51,31 +61,11 @@ export default function AboutModal({ onClose }) {
           <RevealLine attr="data-about-line">(About me)</RevealLine>
         </h1>
 
-        <p className="mt-4 max-w-[490px] text-[13px] sm:text-[15px] leading-[1.35] font-bold text-white">
-          <RevealLine attr="data-about-line">
-            I&apos;m a Web Designer passionate about creating engaging websites,
-          </RevealLine>
-          <RevealLine attr="data-about-line">
-            exploring interactions, and experimenting with motion. I&apos;ve had
-          </RevealLine>
-          <RevealLine attr="data-about-line">
-            the opportunity to work with 10+ brands and bring different ideas
-          </RevealLine>
-          <RevealLine attr="data-about-line">
-            to life. Outside of work, I share my creative journey and
-          </RevealLine>
-          <RevealLine attr="data-about-line">
-            experiments on{' '}
-            <a
-              href="https://www.instagram.com/vivekvisualss"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 text-white"
-            >
-              Instagram.
-            </a>
-          </RevealLine>
-        </p>
+        <RevealParagraph
+          segments={ABOUT_SEGMENTS}
+          attr="data-about-line"
+          className="mt-4 max-w-[490px] text-[13px] sm:text-[15px] leading-[1.35] font-bold text-white"
+        />
 
         <div className="mt-6">
           <BackButton onClick={onClose} />
