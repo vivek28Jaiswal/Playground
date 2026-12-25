@@ -42,6 +42,36 @@ function ResponsiveCamera({ cameraZRef, isAnimatingRef }) {
   return null
 }
 
+const POSTER_VERTEX_SHADER = /* glsl */ `
+  uniform float uFlex;
+  uniform float uTime;
+  uniform vec2 uRepeat;
+  uniform vec2 uOffset;
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv * uRepeat + uOffset;
+    vec3 pos = position;
+    float flexAbs = abs(uFlex);
+    float ySq = pos.y * pos.y * 4.0;
+    pos.x -= uFlex * ySq * 0.42;
+    pos.z -= flexAbs * ySq * 0.22;
+    pos.z += sin(pos.y * 4.5 + uTime * 4.0) * pos.x * uFlex * 0.045;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`
+
+const POSTER_FRAGMENT_SHADER = /* glsl */ `
+  uniform sampler2D uMap;
+  varying vec2 vUv;
+
+  void main() {
+    gl_FragColor = texture2D(uMap, vUv);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`
+
 function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster, isPaused }) {
   const { camera } = useThree()
   const ringGroupRef = useRef(null)
@@ -51,13 +81,21 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
   const smoothBoostRef = useRef(0)
   const isHoveredRef = useRef(false)
   const hoverFactorRef = useRef(1)
+  const springFlexRef = useRef({ pos: 0, vel: 0 })
+  const sharedFlexUniforms = useMemo(
+    () => ({
+      uFlex: { value: 0 },
+      uTime: { value: 0 },
+    }),
+    []
+  )
   const motionRef = useRef({
     spinSpeed: 0,
     orbitOffset: 0,
     floatBlend: 0,
   })
 
-  const planeGeo = useMemo(() => new THREE.PlaneGeometry(1, 1), [])
+  const planeGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 12, 16), [])
 
   useEffect(() => {
     return () => {
@@ -70,6 +108,35 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
     const baseHeight = 1.08
     const posterAspect = 3 / 4
     const tiltRad = 0.42
+    const baseRx = 4.15
+    const baseRy = 2.38
+
+    // Arc-length parameterization so cards have even, butter-smooth spacing around the ellipse
+    const samples = 360
+    const cumLen = new Float32Array(samples + 1)
+    let prevX = Math.cos(2.15) * baseRx
+    let prevY = Math.sin(2.15) * baseRy
+    for (let s = 1; s <= samples; s++) {
+      const t = 2.15 - (s / samples) * Math.PI * 2
+      const x = Math.cos(t) * baseRx
+      const y = Math.sin(t) * baseRy
+      cumLen[s] = cumLen[s - 1] + Math.hypot(x - prevX, y - prevY)
+      prevX = x
+      prevY = y
+    }
+    const totalLen = cumLen[samples]
+
+    const getEvenAngle = (i) => {
+      const target = (i / count) * totalLen
+      for (let s = 1; s <= samples; s++) {
+        if (cumLen[s] >= target) {
+          const prev = cumLen[s - 1]
+          const frac = (target - prev) / Math.max(cumLen[s] - prev, 1e-6)
+          return 2.15 - ((s - 1 + frac) / samples) * Math.PI * 2
+        }
+      }
+      return 2.15
+    }
 
     return textures.map((tex, i) => {
       const aspect = posterAspect
@@ -80,14 +147,13 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
       const stackRot = [0, 0, 0]
       const stackScale = 4.3
 
-      // 3 & 4. Progressive Spiral Unfold -> Tilted Asymmetrical 3D Circular Ring
-      // Card 0 leads to upper-left (~2.15 rad), subsequent cards sweep clockwise around the ring
-      const finalAngle = 2.15 - (i / count) * Math.PI * 2 + (seeded(i, 5) - 0.5) * 0.035
+      // 3 & 4. Progressive Spiral Unfold -> Evenly spaced Tilted 3D Ring
+      const finalAngle = getEvenAngle(i) + (seeded(i, 5) - 0.5) * 0.015
       const startAngle = finalAngle + 0.95 + seeded(i, 6) * 0.25
 
-      // Sculpted diagonal oval silhouette with clean spacing & subtle organic variation
-      const finalRx = 4.15 + (seeded(i, 7) - 0.5) * 0.22
-      const finalRy = 2.38 + (seeded(i, 8) - 0.5) * 0.16
+      // Clean diagonal oval silhouette with subtle organic variation
+      const finalRx = baseRx + (seeded(i, 7) - 0.5) * 0.14
+      const finalRy = baseRy + (seeded(i, 8) - 0.5) * 0.1
       // Distinct parallel Z-layer per card so overlapping cards never clip or Z-fight
       const finalZ = (i - (count - 1) / 2) * 0.05
 
@@ -97,8 +163,8 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
       const finalY = rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad)
 
       // Parallel front-facing planes (rx=0, ry=0) with subtle Z-tilt prevent corner slicing
-      const finalRot = [0, 0, (seeded(i, 12) - 0.5) * 0.07]
-      const finalScale = 0.92 + seeded(i, 13) * 0.12
+      const finalRot = [0, 0, (seeded(i, 12) - 0.5) * 0.045]
+      const finalScale = 0.95 + seeded(i, 13) * 0.06
 
       return {
         texture: tex,
@@ -129,6 +195,8 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
     motionRef.current.spinSpeed = 0
     motionRef.current.orbitOffset = 0
     motionRef.current.floatBlend = 0
+    springFlexRef.current = { pos: 0, vel: 0 }
+    sharedFlexUniforms.uFlex.value = 0
     isAnimatingRef.current = true
 
     if (ringGroupRef.current) {
@@ -324,9 +392,30 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
       motionRef.current.orbitOffset += effectiveSpeed * dt
     }
 
-    if (blend <= 0 && motionRef.current.spinSpeed <= 0) return
+    // 2nd-order damped spring physics driven only by faster scroll velocity
+    const activeBoost =
+      motionRef.current.spinSpeed > 0 && !isPaused
+        ? smoothBoostRef.current * hoverFactorRef.current
+        : 0
+    const absBoost = Math.abs(activeBoost)
+    const flexDrive =
+      absBoost > 0.04
+        ? Math.sign(activeBoost) * Math.pow(absBoost - 0.04, 1.05) * 0.75
+        : 0
+
+    const spring = springFlexRef.current
+    const stiffness = 42
+    const damping = 8.0
+    const accel = (flexDrive - spring.pos) * stiffness - spring.vel * damping
+    spring.vel += accel * dt
+    spring.pos += spring.vel * dt
 
     const elapsed = state.clock.elapsedTime
+    sharedFlexUniforms.uFlex.value = spring.pos * blend
+    sharedFlexUniforms.uTime.value = elapsed
+
+    if (blend <= 0 && motionRef.current.spinSpeed <= 0) return
+
     const orbitOffset = motionRef.current.orbitOffset
 
     for (let i = 0; i < posterConfigs.length; i++) {
@@ -376,14 +465,20 @@ function PosterSculpture({ textures, cameraZRef, isAnimatingRef, onSelectPoster,
             onSelectPoster?.(i)
           }}
         >
-          <meshStandardMaterial
+          <shaderMaterial
             ref={(el) => {
               materialRefs.current[i] = el
             }}
-            map={cfg.texture}
-            roughness={0.55}
-            metalness={0.08}
             side={THREE.DoubleSide}
+            vertexShader={POSTER_VERTEX_SHADER}
+            fragmentShader={POSTER_FRAGMENT_SHADER}
+            uniforms={{
+              uMap: { value: cfg.texture },
+              uRepeat: { value: cfg.texture.repeat },
+              uOffset: { value: cfg.texture.offset },
+              uFlex: sharedFlexUniforms.uFlex,
+              uTime: sharedFlexUniforms.uTime,
+            }}
           />
         </mesh>
       ))}
